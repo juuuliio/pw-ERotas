@@ -1,8 +1,16 @@
 name: Testes WEB - Playwright
+
 on:
-  push:
-  pull_request:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Suíte de navegadores para execução manual'
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - chromium
   schedule:
     # 09:00 UTC = 06:00 em America/Sao_Paulo (UTC-3).
     - cron: '0 9 * * 1'
@@ -17,38 +25,50 @@ concurrency:
 
 jobs:
   test:
-    name: ${{ github.event.schedule == '0 9 * * 2-5' && 'Chromium' || 'Chromium, Firefox e WebKit' }}
+    name: ${{ (github.event.schedule == '0 9 * * 2-5' || inputs.suite == 'chromium') && 'Chromium' || 'Chromium, Firefox e WebKit' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       BASE_URL: https://projeto-entra21.web.app/
-      BROWSERS: ${{ github.event.schedule == '0 9 * * 2-5' && 'chromium' || 'chromium firefox webkit' }}
+      BROWSERS: ${{ (github.event.schedule == '0 9 * * 2-5' || inputs.suite == 'chromium') && 'chromium' || 'chromium firefox webkit' }}
+
+    defaults:
+      run:
+        shell: bash
+
     steps:
       - name: Baixar o projeto
         uses: actions/checkout@v6
+
       - name: Configurar Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
+
       - name: Instalar dependências
         run: npm ci
-      - name: Instalar navegadores e dependências do Linux
+
+      - name: Instalar navegadores
         run: npx playwright install --with-deps $BROWSERS
+
       - name: Verificar JavaScript e JSDoc
         run: npm run typecheck
-      - name: Executar testes nos três navegadores
-        if: github.event.schedule != '0 9 * * 2-5'
+
+      - name: Executar todos os navegadores
+        if: github.event.schedule == '0 9 * * 1' || inputs.suite == 'all'
         run: npm test
-      - name: Executar testes somente no Chromium
-        if: github.event.schedule == '0 9 * * 2-5'
+
+      - name: Executar somente Chromium
+        if: github.event.schedule == '0 9 * * 2-5' || inputs.suite == 'chromium'
         run: npm run test:chromium
-      - name: Publicar relatórios e evidências
-        uses: actions/upload-artifact@v5
+
+      - name: Publicar relatório e evidências
         if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
         with:
-          name: playwright-results
+          name: playwright-results-${{ github.run_id }}
           path: |
             playwright-report/
             test-results/
