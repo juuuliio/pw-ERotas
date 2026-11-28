@@ -11,5 +11,6 @@ await page.getByTestId('password').fill('jYAkunratPqHCZQY!');
 await page.getByTestId('password').press('ControlOrMeta+b');
 await page.getByTestId('login-submit').click();
 await page.getByRole('link', { name: 'QU QA Usuário Usuário' }).click();
+
 await page.getByTestId('oldPassword').click();
 });
