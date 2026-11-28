@@ -4,8 +4,6 @@ Projeto para ensinar automação WEB com Playwright e JavaScript. Aplicação ut
 
 A estrutura inclui Page Objects, relatórios e execução no GitHub Actions.
 
-Material da turma: [roteiro de aulas passo a passo](docs/roteiro-aulas-playwright.md) e [mapeamento dos cenários de teste](docs/mapeamento-testes-web.md).
-
 ## Instalação
 
 Use Node.js 24 LTS ou uma versão compatível com o Playwright instalado.
